@@ -1,9 +1,11 @@
-import java.awt.Color;
 
+import java.awt.Color;
 import java.util.concurrent.ThreadLocalRandom;
-//Calculo en cada hilo ThreadLocalRandom 
-//El padre es el main 
-// implements runnable para cuando queremos heredar de una clase que no es hilo
+
+// Calculo en cada hilo ThreadLocalRandom
+// El padre es el main
+// Patron Prototype para copiar corredores
+
 public class Corredor {
 
     final String nombre;
@@ -11,24 +13,35 @@ public class Corredor {
 
     int x;
 
+    private final Velociad normal = new VelocidadNormal();
+    private Velociad velocidad = normal;
+
     public Corredor(String nombre, Color color, int x) {
         this.nombre = nombre;
         this.color = color;
         this.x = x;
     }
 
+    // Avance del corredor
     public int paso() {
         return ThreadLocalRandom.current().nextInt(3, 12);
     }
-//generacion de cada paso en cada hilo 
+
+    // Tiempo de pausa según la velocidad
     public int pausa() {
-        return ThreadLocalRandom.current().nextInt(60, 160);
+        return (int) velocidad.pausa();
     }
-    //EN LUGAR DE IMPLEMENTAR LA INTERFACE CLONABLE 
-    //seguir un contrato que sea clon 
-    //**patron prototype que es para copiar
-    //  */
+
+    // Patron Prototype: crear una copia del corredor
     public Corredor copiar(String name) {
-    return new Corredor(name, this.color, this.x);
-}
+        return new Corredor(name, this.color, this.x);
+    }
+
+    // Cambiar entre velocidad normal y rápida
+    public void acelerar(boolean activo) {
+
+        velocidad = activo
+                ? new VelocidadRapida(normal)
+                : normal;
+    }
 }
