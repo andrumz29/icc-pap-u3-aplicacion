@@ -1,3 +1,4 @@
+
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -5,25 +6,33 @@ import java.util.List;
 public class Pista {
 
     public static final int LADO = 28;
+
     private final int meta;
     private final List<Corredor> corredores;
 
     private String ganador;
     private boolean iniciada;
+    private int secuencia;
 
     public Pista(int meta) {
         this.meta = meta;
-        corredores = new ArrayList<>();
+        this.corredores = new ArrayList<>();
     }
 
     public synchronized void agregar(Corredor c) {
         if (iniciada) {
-            throw new IllegalStateException("La carrera ya ha comenzado");
+            throw new IllegalStateException(
+                    "La carrera ya ha comenzado");
         }
+
         corredores.add(c);
     }
 
-    public void iniciar() {
+    public synchronized void iniciar() {
+        if (iniciada) {
+            return;
+        }
+
         iniciada = true;
 
         for (Corredor c : corredores) {
@@ -31,8 +40,8 @@ public class Pista {
         }
     }
 
-    // PASO ALEATORIO
     public synchronized boolean avanzar(Corredor c) {
+
         if (ganador != null) {
             return false;
         }
@@ -41,6 +50,7 @@ public class Pista {
 
         if (c.x + LADO >= meta) {
             ganador = c.nombre;
+
             System.out.println("Ganador: " + ganador);
         }
 
@@ -51,26 +61,55 @@ public class Pista {
         return c.pausa();
     }
 
-    public record Estado(String nombre, int x, Color color) {
+    public record Estado(
+            String nombre,
+            int x,
+            Color color) {
     }
 
-    public record Vista(List<Estado> corredores, String ganador) {
+    public record Vista(
+            List<Estado> corredores,
+            String ganador) {
     }
-//cada elemeto agarro con map
-// stream recorre es como un for
-//
-    public synchronized Vista Vista() {
+
+    public synchronized Vista vista() {
 
         return new Vista(
-            corredores.stream()
-                .map(c -> new Estado(c.nombre, c.x, c.color))
-                .toList(),
-            ganador
-        );
+                corredores.stream()
+                        .map(c -> new Estado(
+                                c.nombre,
+                                c.x,
+                                c.color))
+                        .toList(),
+                ganador);
     }
 
-    public int meta(){
+    public int meta() {
         return meta;
     }
 
+   public synchronized void clonar(String nombre) {
+
+    if (!iniciada || ganador != null) {
+        return;
+    }
+
+    for (Corredor c : corredores) {
+
+        if (c.nombre.equals(nombre)) {
+
+            Corredor clon = c.copiar(
+                nombre + " - " + (++secuencia)
+            );
+
+            corredores.add(clon);
+
+            // Iniciar el hilo del nuevo corredor
+            HiloCorredor hilo = new HiloCorredor(this, clon);
+            hilo.start();
+
+            break;
+        }
+    }
+}
 }
