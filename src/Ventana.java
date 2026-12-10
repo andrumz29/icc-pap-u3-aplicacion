@@ -8,13 +8,15 @@ import java.awt.BorderLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.Timer;
-
+import java.awt.Image;
+import javax.swing.ImageIcon;
 public class Ventana extends JFrame {
 
     private final Pista pista;
@@ -23,7 +25,11 @@ public class Ventana extends JFrame {
     private Timer refresh;
 
     private Point mouse;
+    private final Image auto = new ImageIcon("src/CocheRojo.png").getImage();
+    private static final int Auto_Ancho=55;
+    private static final int Auto_Largo=35;
 
+    
     private final JLabel estado =
             new JLabel("Carrera en curso...");
 
@@ -223,17 +229,12 @@ public class Ventana extends JFrame {
                     y + 35
             );
 
-            // Cuadrado del corredor
-            g.setColor(c.color());
+            // Carro corredor
 
-            g.fillRect(
-                    IZQ + c.x(),
-                    y,
-                    Pista.LADO,
-                    Pista.LADO
-            );
-
-            y += ALTO;
+            g.drawImage(auto,IZQ + c.x(),y-3,Auto_Ancho,Auto_Largo,this);
+          
+          // PARA PONER DEBAJO DEL CARRIL Y ESTEN TODOS IGUALESSIP
+            y+= ALTO;
         }
     }
 
@@ -248,12 +249,8 @@ public class Ventana extends JFrame {
 
         for (Pista.Estado c : vista.corredores()) {
 
-            Rectangle cuadrado = new Rectangle(
-                    IZQ + c.x(),
-                    y,
-                    Pista.LADO,
-                    Pista.LADO
-            );
+           //otro cambio ya no es cuadrado ahora es auto
+           Rectangle cuadrado = new Rectangle(IZQ+c.x(),y-3,Auto_Ancho,Auto_Largo);
 
             if (mouse != null && cuadrado.contains(mouse)) {
 
