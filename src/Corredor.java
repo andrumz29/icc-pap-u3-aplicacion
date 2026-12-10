@@ -10,7 +10,7 @@ public class Corredor {
 
     final String nombre;
     final Color color;
-
+    private int victorias = 0;
     int x;
 
     private final Velociad normal = new VelocidadNormal();
@@ -43,5 +43,13 @@ public class Corredor {
         velocidad = activo
                 ? new VelocidadRapida(normal)
                 : normal;
+    }
+//vamos hacer que me muestre cuantas victorias tiene cada concursante
+    public void sumarVictoria(){
+        victorias++;
+    }
+
+    public int victorias(  ){
+        return victorias;
     }
 }

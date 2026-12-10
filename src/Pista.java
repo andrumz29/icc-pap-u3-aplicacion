@@ -17,7 +17,8 @@ public class Pista {
     private String ganador;
     private boolean iniciada;
     private int secuencia;
-
+    private final java.util.Map<String, Integer> historialVictorias =
+        new java.util.HashMap<>();
     public Pista(int meta) {
         this.meta = meta;
         this.corredores = new ArrayList<>();
@@ -25,18 +26,15 @@ public class Pista {
     }
 
     public synchronized void agregar(Corredor c) {
-
         if (iniciada) {
             throw new IllegalStateException(
                 "La carrera ya ha comenzado"
             );
         }
-
         corredores.add(c);
     }
 
     public synchronized void iniciar() {
-
         if (iniciada) {
             return;
         }
@@ -44,18 +42,13 @@ public class Pista {
         iniciada = true;
 
         for (Corredor c : corredores) {
-
-            HiloCorredor hilo =
-                new HiloCorredor(this, c);
-
+            HiloCorredor hilo = new HiloCorredor(this, c);
             setCorredores.add(hilo);
-
             hilo.start();
         }
     }
 
     public synchronized boolean avanzar(Corredor c) {
-
         if (ganador != null) {
             return false;
         }
@@ -66,13 +59,12 @@ public class Pista {
         );
 
         if (c.x + LADO >= meta) {
+           ganador = c.nombre;
 
-            ganador = c.nombre;
-
-            System.out.println(
-                "Ganador: " + ganador
-            );
-
+historialVictorias.put(
+    c.nombre,
+    historialVictorias.getOrDefault(c.nombre, 0) + 1
+);
             return false;
         }
 
@@ -87,17 +79,14 @@ public class Pista {
         String nombre,
         int x,
         Color color
-    ) {
-    }
+    ) {}
 
     public record Vista(
         List<Estado> corredores,
         String ganador
-    ) {
-    }
+    ) {}
 
     public synchronized Vista vista() {
-
         return new Vista(
             corredores.stream()
                 .map(c -> new Estado(
@@ -116,7 +105,6 @@ public class Pista {
 
     // Clonar corredores
     public synchronized void clonar(String nombre) {
-
         if (!iniciada || ganador != null) {
             return;
         }
@@ -124,7 +112,6 @@ public class Pista {
         Corredor original = null;
 
         for (Corredor c : corredores) {
-
             if (c.nombre.equals(nombre)) {
                 original = c;
                 break;
@@ -132,30 +119,23 @@ public class Pista {
         }
 
         if (original != null) {
-
             Corredor clon = original.copiar(
                 nombre + " - " + (++secuencia)
             );
 
             corredores.add(clon);
 
-            HiloCorredor hilo =
-                new HiloCorredor(this, clon);
-
+            HiloCorredor hilo = new HiloCorredor(this, clon);
             setCorredores.add(hilo);
-
             hilo.start();
         }
     }
 
     // Reiniciar la carrera
     public void reiniciar() {
-
         List<HiloCorredor> anteriores;
 
-        // Obtener e interrumpir los hilos anteriores
         synchronized (this) {
-
             anteriores = new ArrayList<>(setCorredores);
 
             for (HiloCorredor proceso : anteriores) {
@@ -163,22 +143,16 @@ public class Pista {
             }
         }
 
-        // Esperar a que terminen los hilos anteriores
         for (HiloCorredor proceso : anteriores) {
-
             try {
                 proceso.join();
-
             } catch (InterruptedException e) {
-
                 Thread.currentThread().interrupt();
                 return;
             }
         }
 
-        // Preparar la nueva carrera
         synchronized (this) {
-
             setCorredores.clear();
 
             ganador = null;
@@ -187,35 +161,27 @@ public class Pista {
 
             corredores.clear();
 
-            // Crear nuevamente los corredores originales
-            corredores.add(
-                new Corredor(
-                    "A",
-                    primary ? Color.BLUE : Color.RED,
-                    0
-                )
-            );
+            corredores.add(new Corredor(
+                "A",
+                primary ? Color.BLUE : Color.RED,
+                0
+            ));
 
-            corredores.add(
-                new Corredor(
-                    "B",
-                    primary ? Color.GREEN : Color.YELLOW,
-                    0
-                )
-            );
+            corredores.add(new Corredor(
+                "B",
+                primary ? Color.GREEN : Color.YELLOW,
+                0
+            ));
 
             primary = !primary;
 
-            // Iniciar la nueva carrera
             iniciar();
         }
     }
 
     // Acelerar el corredor seleccionado con el mouse
     public synchronized void acelerar(String nombre) {
-
         for (Corredor corredor : corredores) {
-
             corredor.acelerar(
                 ganador == null
                 && nombre != null
@@ -223,4 +189,9 @@ public class Pista {
             );
         }
     }
+
+ 
+public synchronized int obtenerVictorias(String nombre) {
+    return historialVictorias.getOrDefault(nombre, 0);
+}
 }
