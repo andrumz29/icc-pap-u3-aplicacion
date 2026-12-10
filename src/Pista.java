@@ -180,11 +180,14 @@ historialVictorias.put(
     }
 
     // Acelerar el corredor seleccionado con el mouse
-    public synchronized void acelerar(String nombre) {
+    //modoficamos para la velocidad
+    public synchronized void acelerar(String nombre,boolean activo) {
         for (Corredor corredor : corredores) {
             corredor.acelerar(
                 ganador == null
+                && activo
                 && nombre != null
+                
                 && corredor.nombre.equals(nombre)
             );
         }
@@ -193,5 +196,13 @@ historialVictorias.put(
  
 public synchronized int obtenerVictorias(String nombre) {
     return historialVictorias.getOrDefault(nombre, 0);
+}
+
+public synchronized void ralentizar(boolean activo) {
+    for (Corredor corredor : corredores) {
+        corredor.ralentizar(
+            ganador == null && activo
+        );
+    }
 }
 }

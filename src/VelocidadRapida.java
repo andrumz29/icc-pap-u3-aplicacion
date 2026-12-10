@@ -8,6 +8,6 @@ public class VelocidadRapida implements Velociad {
 
     @Override
     public long pausa() {
-        return Math.max(1, base.pausa() / 3);
+        return Math.max(1, base.pausa() / 5);
     }
 }

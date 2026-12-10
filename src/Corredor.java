@@ -52,4 +52,10 @@ public class Corredor {
     public int victorias(  ){
         return victorias;
     }
+
+    public void ralentizar(boolean activo) {
+    velocidad = activo
+            ? new VelocidadLenta(normal)
+            : normal;
+}
 }
